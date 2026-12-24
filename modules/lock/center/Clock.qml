@@ -12,20 +12,45 @@ Item {
 
     required property real centerScale
 
+    // one font for hours, colon and minutes; raise width() to make the digits wider
+    readonly property font digitFont: Tokens.font.headline.builders.large.scale(7 * root.centerScale).width(30).build()
+    readonly property real gap: Tokens.spacing.small
+
+    // x of the colon's visible left edge, so the colon sits dead centre
+    readonly property real colonLeft: (implicitWidth - colonMetrics.tightBoundingRect.width) / 2
+    readonly property real colonRight: colonLeft + colonMetrics.tightBoundingRect.width
+
     function calcTopOff(metrics: TextMetrics): real {
         return metrics.tightBoundingRect.y - metrics.boundingRect.y;
     }
 
-    implicitWidth: hours.implicitWidth + minutes.implicitWidth + Tokens.spacing.small
-    implicitHeight: hourMetrics.tightBoundingRect.height
+    // the two digit slots are sized from "00", so the colon never moves when digits change
+    implicitWidth: slotMetrics.tightBoundingRect.width * 2 + colonMetrics.tightBoundingRect.width + gap * 2
+    implicitHeight: slotMetrics.tightBoundingRect.height
+
+    TextMetrics {
+        id: slotMetrics
+
+        text: "00"
+        font: root.digitFont
+    }
+
+    TextMetrics {
+        id: colonMetrics
+
+        text: ":"
+        font: root.digitFont
+    }
 
     StyledText {
         id: hours
 
-        y: -root.calcTopOff(hourMetrics)
+        // right edge of the hour digits sits `gap` left of the colon
+        x: root.colonLeft - root.gap - hourMetrics.tightBoundingRect.x - hourMetrics.tightBoundingRect.width
+        y: -root.calcTopOff(slotMetrics)
         text: Time.hourStr
         color: Colours.palette.primary
-        font: Tokens.font.headline.builders.large.scale(7 * root.centerScale).width(30).build()
+        font: root.digitFont
 
         TextMetrics {
             id: hourMetrics
@@ -36,14 +61,24 @@ Item {
     }
 
     StyledText {
+        id: colon
+
+        x: root.colonLeft - colonMetrics.tightBoundingRect.x
+        y: (root.implicitHeight - colonMetrics.tightBoundingRect.height) / 2 - root.calcTopOff(colonMetrics)
+        text: ":"
+        color: Colours.palette.onSurface
+        font: root.digitFont
+    }
+
+    StyledText {
         id: minutes
 
-        anchors.right: parent.right
-        y: -root.calcTopOff(minuteMetrics)
-
+        // left edge of the minute digits sits `gap` right of the colon
+        x: root.colonRight + root.gap - minuteMetrics.tightBoundingRect.x
+        y: -root.calcTopOff(slotMetrics)
         text: Time.minuteStr
         color: Colours.palette.secondary
-        font: Tokens.font.headline.builders.large.scale((Units.twelveHourClock ? 3.8 : 7) * root.centerScale).width(30).build()
+        font: root.digitFont
 
         TextMetrics {
             id: minuteMetrics
@@ -53,43 +88,44 @@ Item {
         }
     }
 
-    Loader {
-        anchors.left: minutes.left
-        anchors.leftMargin: minuteMetrics.tightBoundingRect.x
-        y: hourMetrics.tightBoundingRect.height - implicitHeight
-
-        active: Units.twelveHourClock
-        asynchronous: true
-
-        sourceComponent: StyledRect {
-            color: Colours.tPalette.surfaceContainerHigh
-            radius: Tokens.rounding.small
-
-            implicitWidth: minuteMetrics.tightBoundingRect.width
-            implicitHeight: amPmMetrics.tightBoundingRect.height + Tokens.padding.large * 2
-
-            StyledText {
-                id: amPm
-
-                anchors.centerIn: parent
-                width: amPmMetrics.tightBoundingRect.width
-                height: amPmMetrics.tightBoundingRect.height
-                transform: Translate {
-                    x: -amPmMetrics.tightBoundingRect.x
-                    y: -root.calcTopOff(amPmMetrics)
-                }
-
-                text: Time.amPmStr
-                color: Colours.palette.onSurface
-                font: Tokens.font.headline.builders.small.scale(2 * root.centerScale).width(30).build()
-
-                TextMetrics {
-                    id: amPmMetrics
-
-                    text: amPm.text
-                    font: amPm.font
-                }
-            }
-        }
-    }
+    // AM/PM hangs off the right edge and is not part of implicitWidth
+    // Loader {
+    //     anchors.left: parent.right
+    //     anchors.leftMargin: Tokens.spacing.medium
+    //     y: root.implicitHeight - implicitHeight
+    //
+    //     active: Units.twelveHourClock
+    //     asynchronous: true
+    //
+    //     sourceComponent: StyledRect {
+    //         color: Colours.tPalette.surfaceContainerHigh
+    //         radius: Tokens.rounding.small
+    //
+    //         implicitWidth: amPmMetrics.tightBoundingRect.width + Tokens.padding.large * 2
+    //         implicitHeight: amPmMetrics.tightBoundingRect.height + Tokens.padding.large * 2
+    //
+    //         StyledText {
+    //             id: amPm
+    //
+    //             anchors.centerIn: parent
+    //             width: amPmMetrics.tightBoundingRect.width
+    //             height: amPmMetrics.tightBoundingRect.height
+    //             transform: Translate {
+    //                 x: -amPmMetrics.tightBoundingRect.x
+    //                 y: -root.calcTopOff(amPmMetrics)
+    //             }
+    //
+    //             text: Time.amPmStr
+    //             color: Colours.palette.onSurface
+    //             font: Tokens.font.headline.builders.small.scale(2 * root.centerScale).width(30).build()
+    //
+    //             TextMetrics {
+    //                 id: amPmMetrics
+    //
+    //                 text: amPm.text
+    //                 font: amPm.font
+    //             }
+    //         }
+    //     }
+    // }
 }

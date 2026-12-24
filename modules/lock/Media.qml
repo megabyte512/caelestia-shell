@@ -65,15 +65,15 @@ ClipRect {
             elide: Text.ElideRight
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            animate: true
-            text: (Players.active?.trackArtist ?? Tr.tr("Try playing some music!")) || Tr.tr("Unknown artist")
-            color: Colours.palette.onSurfaceVariant
-            horizontalAlignment: Text.AlignHCenter
-            font: Tokens.font.body.small
-            elide: Text.ElideRight
-        }
+        // StyledText {
+        //     Layout.fillWidth: true
+        //     animate: true
+        //     text: (Players.active?.trackArtist ?? Tr.tr("Try playing some music!")) || Tr.tr("Unknown artist")
+        //     color: Colours.palette.onSurfaceVariant
+        //     horizontalAlignment: Text.AlignHCenter
+        //     font: Tokens.font.body.small
+        //     elide: Text.ElideRight
+        // }
 
         ButtonRow {
             Layout.alignment: Qt.AlignHCenter
